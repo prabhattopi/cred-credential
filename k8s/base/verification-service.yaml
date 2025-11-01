@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: verification-service
+  namespace: kube-credential
+  labels:
+    app: verification-service
+spec:
+  type: ClusterIP
+  selector:
+    app: verification-service
+  ports:
+    - name: http
+      port: 4002
+      targetPort: 4002

@@ -1,0 +1,27 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: kube-credential-ingress
+  namespace: kube-credential
+  annotations:
+    kubernetes.io/ingress.class: "nginx"
+    nginx.ingress.kubernetes.io/rewrite-target: /$2
+spec:
+  rules:
+    - host: kube-credential.local
+      http:
+        paths:
+          - path: /issuance(/|$)(.*)
+            pathType: ImplementationSpecific
+            backend:
+              service:
+                name: issuance-service
+                port:
+                  number: 4001
+          - path: /verification(/|$)(.*)
+            pathType: ImplementationSpecific
+            backend:
+              service:
+                name: verification-service
+                port:
+                  number: 4002

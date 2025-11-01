@@ -1,0 +1,28 @@
+version: "3.9"
+services:
+  issuance:
+    build: ./services/issuance-service
+    container_name: issuance-service
+    environment:
+      - NODE_ENV=production
+      - PORT=4001
+      - WORKER_ID=worker-1
+    ports:
+      - "4001:4001"
+    volumes:
+      - ./data:/app/data
+
+  verification:
+    build: ./services/verification-service
+    container_name: verification-service
+    environment:
+      - NODE_ENV=production
+      - PORT=4002
+      - WORKER_ID=worker-2
+      - ISSUANCE_BASE_URL=http://issuance:4001
+    ports:
+      - "4002:4002"
+    volumes:
+      - ./data:/app/data
+    depends_on:
+      - issuance

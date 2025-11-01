@@ -1,0 +1,38 @@
+name: Publish Docker Images
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+
+jobs:
+  docker:
+    runs-on: ubuntu-latest
+    env:
+      DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+      DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Login to DockerHub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ env.DOCKERHUB_USERNAME }}
+          password: ${{ env.DOCKERHUB_TOKEN }}
+
+      - name: Build issuance image
+        run: |
+          docker build -t $DOCKERHUB_USERNAME/kube-credential-issuance:${GITHUB_REF_NAME} \
+            -f services/issuance-service/Dockerfile .
+          docker push $DOCKERHUB_USERNAME/kube-credential-issuance:${GITHUB_REF_NAME}
+          docker tag $DOCKERHUB_USERNAME/kube-credential-issuance:${GITHUB_REF_NAME} $DOCKERHUB_USERNAME/kube-credential-issuance:latest
+          docker push $DOCKERHUB_USERNAME/kube-credential-issuance:latest
+
+      - name: Build verification image
+        run: |
+          docker build -t $DOCKERHUB_USERNAME/kube-credential-verification:${GITHUB_REF_NAME} \
+            -f services/verification-service/Dockerfile .
+          docker push $DOCKERHUB_USERNAME/kube-credential-verification:${GITHUB_REF_NAME}
+          docker tag $DOCKERHUB_USERNAME/kube-credential-verification:${GITHUB_REF_NAME} $DOCKERHUB_USERNAME/kube-credential-verification:latest
+          docker push $DOCKERHUB_USERNAME/kube-credential-verification:latest

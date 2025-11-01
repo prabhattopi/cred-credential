@@ -1,0 +1,12 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "target": "ES2020",
+    "module": "ESNext",               // <-- override to ESM
+    "moduleResolution": "Bundler",     // <-- Vite-friendly
+    "jsx": "react-jsx",
+    "lib": ["ES2020", "DOM"],
+    "types": ["vite/client", "node"]   // <-- ensures import.meta.env types
+  },
+  "include": ["src", "vite-env.d.ts"]
+}

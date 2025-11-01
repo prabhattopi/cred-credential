@@ -1,0 +1,61 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: issuance-deployment
+  namespace: kube-credential
+  labels:
+    app: issuance-service
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: issuance-service
+  template:
+    metadata:
+      labels:
+        app: issuance-service
+    spec:
+      containers:
+        - name: issuance
+          image: docker.io/<your-dockerhub-username>/kube-credential-issuance:latest
+          imagePullPolicy: Always
+          env:
+            - name: NODE_ENV
+              value: "production"
+            - name: PORT
+              value: "4001"
+            - name: WORKER_ID
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
+            - name: CORS_ORIGIN
+              value: "*"   # set to Vercel domain in prod: https://your-site.vercel.app
+          ports:
+            - containerPort: 4001
+              name: http
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 4001
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 4001
+            initialDelaySeconds: 2
+            periodSeconds: 5
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+          volumeMounts:
+            - name: issuance-data
+              mountPath: /app/data
+      volumes:
+        - name: issuance-data
+          persistentVolumeClaim:
+            claimName: issuance-pvc

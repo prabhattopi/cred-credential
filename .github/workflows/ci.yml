@@ -1,0 +1,40 @@
+name: CI - Test & Build
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+
+jobs:
+  test-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+
+      - name: Install deps (workspaces)
+        run: npm ci
+
+      - name: Build shared
+        run: npm run -w @kube/shared build
+
+      - name: Build services
+        run: npm run -ws build
+
+      - name: Run service tests
+        run: |
+          npm run -w issuance-service test
+          npm run -w verification-service test
+
+      - name: Frontend install & test
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run test -- --run
+          npm run build

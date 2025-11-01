@@ -1,0 +1,23 @@
+{
+  "name": "kube-credential",
+  "private": true,
+  "version": "0.1.0",
+  "workspaces": [
+    "services/*",
+    "shared",
+    "frontend"
+  ],
+  "scripts": {
+    "build": "npm run -ws build",
+    "build:shared": "npm run -w @kube/shared build",
+    "dev:issuance": "npm --workspace services/issuance-service run dev",
+    "dev:verification": "npm --workspace services/verification-service run dev",
+    "test": "npm run -ws test"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "@types/node": "^24.7.1"
+  }
+}

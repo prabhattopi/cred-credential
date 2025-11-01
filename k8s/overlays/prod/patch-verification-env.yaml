@@ -1,0 +1,16 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: verification-deployment
+  namespace: kube-credential
+spec:
+  replicas: 3
+  template:
+    spec:
+      containers:
+        - name: verification
+          env:
+            - name: CORS_ORIGIN
+              value: "https://<your-vercel-domain>"
+            - name: ISSUANCE_BASE_URL
+              value: "http://issuance-service:4001"
